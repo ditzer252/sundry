@@ -4,7 +4,8 @@ export function setupPanToCombatant(active = false) {
   Hooks?.[active ? "on" : "off"]("combatTurnChange", panToCombatant);
 }
 
-const MAX_ZOOM = 2.5;
+// Empty space (in grid squares) kept around the framed tokens on every side
+const PADDING_SQUARES = 1;
 
 async function panToCombatant(_encounter, oldTurn, newTurn) {
   if (
@@ -12,16 +13,18 @@ async function panToCombatant(_encounter, oldTurn, newTurn) {
     !getSetting("highlight.pan-current-combatant.enabled-gm")
   )
     return;
-  const tokens = canvas.tokens.controlled?.length
+
+  const currentToken = canvas.tokens.get(newTurn?.tokenId);
+  if (!currentToken || currentToken?.visible === false) return;
+
+  const ownTokens = canvas.tokens.controlled?.length
     ? canvas.tokens.controlled
     : canvas.tokens.placeables.filter(
         (t) => game.user.character?.uuid === t?.actor?.uuid && t.visible,
       );
 
-  const currentToken = canvas.tokens.get(newTurn?.tokenId);
-  if (!currentToken || currentToken?.visible === false) return;
-
-  tokens.push(currentToken);
+  // De-duplicate: on your own turn, your token and the combatant are the same
+  const tokens = [...new Set([...ownTokens, currentToken])];
 
   const positions = tokens.map((t) => [t.x, t.y, t.w, t.h]);
   panToFitPositions(positions);
@@ -31,6 +34,14 @@ async function panToCombatant(_encounter, oldTurn, newTurn) {
 
 const panToFitPositions = (positions, options) => {
   if (!positions.length) return;
+
+  const gridSize = canvas.grid?.size || 100;
+  const padding = PADDING_SQUARES * gridSize;
+  const minView =
+    (Number(getSetting("highlight.pan-current-combatant.min-view")) || 1) *
+    gridSize;
+  const maxZoom =
+    Number(getSetting("highlight.pan-current-combatant.max-zoom")) || 1.5;
 
   const xs = positions.map((p) => p[0]),
     ys = positions.map((p) => p[1]),
@@ -42,16 +53,16 @@ const panToFitPositions = (positions, options) => {
   const minY = Math.min(...ys),
     maxY = Math.max(...yEnds);
 
-  const groupW = maxX - minX,
-    groupH = maxY - minY;
+  // Never frame an area smaller than the minimum view, so a lone token
+  // (or tokens standing next to each other) doesn't fill the whole screen
+  const groupW = Math.max(maxX - minX + padding * 2, minView),
+    groupH = Math.max(maxY - minY + padding * 2, minView);
 
   const vis = getVisibleBoardRect();
-  const usableW = vis.width;
-  const usableH = vis.height;
-  const scaleX = usableW / groupW,
-    scaleY = usableH / groupH;
+  const scaleX = vis.width / groupW,
+    scaleY = vis.height / groupH;
   const scale = Math.min(
-    MAX_ZOOM,
+    maxZoom,
     options?.targetScale ?? Math.min(scaleX, scaleY),
   );
 

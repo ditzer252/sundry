@@ -328,6 +328,42 @@ export function setupSettings() {
     },
   );
 
+  game.settings.register(
+    MODULE_ID,
+    "highlight.pan-current-combatant.max-zoom",
+    {
+      name: `${MODULE_ID}.module-settings.highlight.pan-current-combatant.max-zoom.name`,
+      hint: `${MODULE_ID}.module-settings.highlight.pan-current-combatant.max-zoom.hint`,
+      scope: "user",
+      config: true,
+      default: 1.5,
+      range: {
+        min: 0.25,
+        step: 0.05,
+        max: 3,
+      },
+      type: Number,
+    },
+  );
+
+  game.settings.register(
+    MODULE_ID,
+    "highlight.pan-current-combatant.min-view",
+    {
+      name: `${MODULE_ID}.module-settings.highlight.pan-current-combatant.min-view.name`,
+      hint: `${MODULE_ID}.module-settings.highlight.pan-current-combatant.min-view.hint`,
+      scope: "user",
+      config: true,
+      default: 10,
+      range: {
+        min: 1,
+        step: 1,
+        max: 50,
+      },
+      type: Number,
+    },
+  );
+
   game.settings.register(MODULE_ID, "highlight.exploration-activities", {
     name: `${MODULE_ID}.module-settings.highlight.exploration-activities.name`,
     hint: `${MODULE_ID}.module-settings.highlight.exploration-activities.hint`,

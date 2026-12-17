@@ -185,6 +185,14 @@
           "enabled-gm": {
             "name": "Pan to See Current Combatant - GM",
             "hint": "This enables the feature for the GM"
+          },
+          "max-zoom": {
+            "name": "Pan to See Current Combatant - Max Zoom",
+            "hint": "The furthest the camera will zoom in when panning to the current combatant. Lower values keep more of the battlefield in view (1 = 100%)."
+          },
+          "min-view": {
+            "name": "Pan to See Current Combatant - Minimum View (Squares)",
+            "hint": "The smallest area, in grid squares across, the camera will show when panning. Stops the camera zooming right in on a single token, such as on your own turn."
           }
         },
         "prone-tokens": {
